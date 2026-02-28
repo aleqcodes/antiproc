@@ -12,6 +12,16 @@ if (is_file($cssFilePath)) {
         $cssVersion = $version;
     }
 }
+
+$themeScriptAssetPath = 'assets/js/theme.js';
+$themeScriptVersion = time();
+$themeScriptPath = APP_ROOT . '/public/' . ltrim($themeScriptAssetPath, '/');
+if (is_file($themeScriptPath)) {
+    $version = filemtime($themeScriptPath);
+    if ($version !== false) {
+        $themeScriptVersion = $version;
+    }
+}
 ?>
 <!doctype html>
 <html lang="pt-BR">
@@ -19,6 +29,25 @@ if (is_file($cssFilePath)) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?></title>
+    <script>
+        (function () {
+            var storageKey = 'focusos-theme';
+            var savedTheme = null;
+
+            try {
+                savedTheme = localStorage.getItem(storageKey);
+            } catch (error) {
+                savedTheme = null;
+            }
+
+            var theme = savedTheme === 'dark' || savedTheme === 'light'
+                ? savedTheme
+                : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+            document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="<?= e(asset_url($cssAssetPath)) ?>?v=<?= e((string) $cssVersion) ?>">
 </head>
@@ -36,6 +65,11 @@ if (is_file($cssFilePath)) {
             <a class="nav-link <?= $activeRoute === '/focus' ? 'active' : '' ?>" href="<?= e(route_url('/focus')) ?>">Foco</a>
             <a class="nav-link <?= $activeRoute === '/progress' ? 'active' : '' ?>" href="<?= e(route_url('/progress')) ?>">Progresso</a>
         </div>
+
+        <button type="button" class="btn app-theme-toggle" data-theme-toggle aria-pressed="false" title="Alternar tema">
+            <span class="app-theme-toggle-dot" aria-hidden="true"></span>
+            <span data-theme-toggle-label>Escuro</span>
+        </button>
 
         <span class="app-user-badge" aria-hidden="true">o</span>
     </div>
@@ -55,6 +89,7 @@ if (is_file($cssFilePath)) {
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+<script type="module" src="<?= e(asset_url($themeScriptAssetPath)) ?>?v=<?= e((string) $themeScriptVersion) ?>"></script>
 <?php if (is_string($pageScript) && $pageScript !== ''): ?>
     <?php
     $scriptVersion = time();
