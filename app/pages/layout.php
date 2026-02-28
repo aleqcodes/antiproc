@@ -25,14 +25,16 @@ $flash = flash_get();
     </div>
 </nav>
 
-<main class="container py-4">
-    <?php if (is_array($flash)): ?>
-        <div class="alert alert-<?= e($flash['type']) ?> alert-dismissible fade show" role="alert">
+<?php if (is_array($flash)): ?>
+    <div class="app-flash-layer" role="region" aria-label="Notificacoes">
+        <div class="alert alert-<?= e($flash['type']) ?> alert-dismissible fade show mb-0" role="alert">
             <?= e($flash['message']) ?>
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
-    <?php endif; ?>
+    </div>
+<?php endif; ?>
 
+<main class="container py-4">
     <?= $content ?>
 </main>
 

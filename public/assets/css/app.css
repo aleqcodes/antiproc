@@ -18,3 +18,18 @@ body {
     letter-spacing: 0.06em;
     line-height: 1;
 }
+
+.app-flash-layer {
+    position: fixed;
+    top: 4.6rem;
+    right: 0.9rem;
+    z-index: 1200;
+    width: min(560px, calc(100% - 1.8rem));
+    pointer-events: none;
+}
+
+.app-flash-layer .alert {
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+    border-width: 1px;
+    pointer-events: auto;
+}
