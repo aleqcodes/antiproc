@@ -55,6 +55,33 @@ $totalTasks = count($tasks);
         border-bottom-color: #2563eb;
     }
 
+    .tasks-page {
+        margin-top: 0;
+    }
+
+    .tasks-top-row {
+        flex: 0 0 auto;
+    }
+
+    .tasks-table-card {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .tasks-table-card > .card-body {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .tasks-table-wrap {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+    }
+
     .tasks-page .tasks-title {
         font-size: clamp(2rem, 3vw, 3rem);
         font-weight: 700;
@@ -63,48 +90,48 @@ $totalTasks = count($tasks);
     }
 
     .tasks-page .tasks-subtitle {
-        font-size: 1.15rem;
+        font-size: 0.96rem;
         color: #5c6f8f;
     }
 
     .tasks-page .task-ui-card {
         border: 1px solid #d9e2ef;
-        border-radius: 16px;
-        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
         background: #ffffff;
     }
 
     .tasks-page .task-ui-card > .card-body {
-        padding: 1.9rem;
+        padding: 1rem 1.1rem;
     }
 
     .tasks-page .section-title {
-        font-size: clamp(2rem, 2.4vw, 2.8rem);
+        font-size: clamp(1.7rem, 2.1vw, 2.2rem);
         font-weight: 700;
         color: #0f172a;
-        margin-bottom: 0.5rem;
+        margin-bottom: 0.2rem;
     }
 
     .tasks-page .card-title-main {
-        font-size: 1.95rem;
+        font-size: 1.3rem;
         font-weight: 700;
         color: #0f172a;
-        margin-bottom: 1.3rem;
+        margin-bottom: 0.7rem;
     }
 
     .tasks-page .form-label {
-        font-size: 1.06rem;
+        font-size: 0.88rem;
         font-weight: 600;
         color: #1e2b44;
-        margin-bottom: 0.45rem;
+        margin-bottom: 0.28rem;
     }
 
     .tasks-page .form-control,
     .tasks-page .form-select {
         border-color: #c9d5e8;
-        border-radius: 14px;
-        min-height: 52px;
-        font-size: 1.05rem;
+        border-radius: 11px;
+        min-height: 40px;
+        font-size: 0.92rem;
         color: #24344f;
         background-color: #ffffff;
     }
@@ -120,58 +147,61 @@ $totalTasks = count($tasks);
     }
 
     .tasks-page .create-btn {
-        border-radius: 14px;
-        padding: 0.8rem 2rem;
+        border-radius: 10px;
+        padding: 0.5rem 1.2rem;
         font-weight: 600;
-        font-size: 1.15rem;
+        font-size: 0.95rem;
         letter-spacing: 0.01em;
     }
 
     .tasks-page .steps-empty {
-        min-height: 420px;
+        min-height: 190px;
         display: grid;
         place-items: center;
         text-align: center;
         color: #5f7394;
-        font-size: 1.1rem;
+        font-size: 0.92rem;
     }
 
     .tasks-page .steps-empty-icon {
-        width: 82px;
-        height: 82px;
+        width: 58px;
+        height: 58px;
         border-radius: 50%;
         background: #eef3fb;
         color: #8092af;
         display: inline-grid;
         place-items: center;
-        margin-bottom: 1rem;
+        margin-bottom: 0.6rem;
     }
 
     .tasks-page .steps-empty-icon svg {
-        width: 34px;
-        height: 34px;
+        width: 24px;
+        height: 24px;
     }
 
     .tasks-page .steps-selected-title {
         color: #1d2b46;
         font-weight: 600;
-        margin-bottom: 1.1rem;
+        margin-bottom: 0.6rem;
+        font-size: 0.95rem;
     }
 
     .tasks-page .steps-list {
-        margin-top: 1rem;
+        margin-top: 0.5rem;
         margin-bottom: 0;
         padding-left: 1.2rem;
+        max-height: 180px;
+        overflow: auto;
     }
 
     .tasks-page .steps-list li {
-        font-size: 1rem;
+        font-size: 0.9rem;
         color: #2a3c58;
-        margin-bottom: 0.7rem;
+        margin-bottom: 0.45rem;
     }
 
     .tasks-page .tasks-table {
-        font-size: 1rem;
+        font-size: 0.9rem;
     }
 
     .tasks-page .tasks-table thead th {
@@ -179,29 +209,32 @@ $totalTasks = count($tasks);
         background: #f5f8fc;
         color: #344764;
         font-weight: 600;
-        padding-top: 0.9rem;
-        padding-bottom: 0.9rem;
+        padding-top: 0.56rem;
+        padding-bottom: 0.56rem;
         white-space: nowrap;
+        position: sticky;
+        top: 0;
+        z-index: 1;
     }
 
     .tasks-page .tasks-table tbody td {
         color: #24344f;
-        padding-top: 0.9rem;
-        padding-bottom: 0.9rem;
+        padding-top: 0.45rem;
+        padding-bottom: 0.45rem;
         border-bottom: 1px solid #ecf1f8;
     }
 
     .tasks-page .task-title {
         font-weight: 700;
         color: #15243f;
-        max-width: 240px;
+        max-width: 180px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
     .tasks-page .next-step {
-        max-width: 360px;
+        max-width: 250px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -212,8 +245,8 @@ $totalTasks = count($tasks);
         display: inline-flex;
         align-items: center;
         border-radius: 999px;
-        padding: 0.18rem 0.7rem;
-        font-size: 0.82rem;
+        padding: 0.16rem 0.58rem;
+        font-size: 0.74rem;
         font-weight: 600;
         line-height: 1.2;
     }
@@ -229,31 +262,64 @@ $totalTasks = count($tasks);
     .tasks-page .energy-high { background: #fbe5cf; color: #9a4f1a; }
 
     .tasks-page .status-select {
-        min-height: 42px;
-        font-size: 0.95rem;
-        border-radius: 10px;
-        width: 120px;
+        min-height: 34px;
+        font-size: 0.82rem;
+        border-radius: 8px;
+        width: 96px;
     }
 
     .tasks-page .table-btn {
-        border-radius: 10px;
-        min-width: 72px;
+        border-radius: 8px;
+        min-width: 62px;
+        font-size: 0.78rem;
+        padding-top: 0.28rem;
+        padding-bottom: 0.28rem;
     }
 
     .tasks-page .table-footer {
         border-top: 1px solid #e8eef7;
         color: #6d7f99;
-        font-size: 0.92rem;
-        padding-top: 1rem;
+        font-size: 0.8rem;
+        padding-top: 0.55rem;
     }
 
     .tasks-page .footer-note {
         border-top: 1px solid #d7e1ef;
         color: #7a8ead;
-        font-size: 1rem;
-        margin-top: 5rem;
-        padding-top: 2rem;
+        font-size: 0.8rem;
+        margin-top: 0.6rem;
+        padding-top: 0.5rem;
         text-align: center;
+    }
+
+    @media (min-width: 1200px) {
+        body {
+            overflow: hidden;
+        }
+
+        main.container.py-4 {
+            padding-top: 0.55rem !important;
+            padding-bottom: 0.55rem !important;
+        }
+
+        .tasks-page {
+            min-height: calc(100dvh - 92px);
+            height: calc(100dvh - 92px);
+            display: flex;
+            flex-direction: column;
+        }
+    }
+
+    @media (max-width: 1199px) {
+        body {
+            overflow-y: auto;
+        }
+
+        .tasks-page {
+            min-height: 0;
+            height: auto;
+            display: block;
+        }
     }
 
     @media (max-width: 991px) {
@@ -269,12 +335,12 @@ $totalTasks = count($tasks);
 </style>
 
 <div class="tasks-page">
-    <div class="mb-4">
+    <div class="mb-2">
         <h1 class="section-title">Tarefas</h1>
         <p class="tasks-subtitle mb-0">Quebre o trabalho em acoes pequenas e executaveis.</p>
     </div>
 
-    <div class="row g-4 mb-4">
+    <div class="row g-3 mb-2 tasks-top-row">
         <div class="col-lg-8">
             <div class="card task-ui-card h-100">
                 <div class="card-body">
@@ -358,7 +424,7 @@ $totalTasks = count($tasks);
                     <?php else: ?>
                         <p class="steps-selected-title mb-2">Tarefa: <?= e($selectedTask['title']) ?></p>
 
-                        <form method="post" action="<?= e(route_url('/tasks/step/add', ['task_id' => (int) $selectedTask['id']])) ?>" class="d-flex gap-2 mb-3">
+                        <form method="post" action="<?= e(route_url('/tasks/step/add', ['task_id' => (int) $selectedTask['id']])) ?>" class="d-flex gap-2 mb-2">
                             <?= csrf_input() ?>
                             <input type="hidden" name="task_id" value="<?= e($selectedTask['id']) ?>">
                             <input type="text" class="form-control" name="step_title" placeholder="Passo pequeno e acionavel" required>
@@ -382,14 +448,14 @@ $totalTasks = count($tasks);
         </div>
     </div>
 
-    <div class="card task-ui-card">
+    <div class="card task-ui-card tasks-table-card">
         <div class="card-body">
-            <h2 class="card-title-main mb-3">Lista de tarefas</h2>
+            <h2 class="card-title-main mb-2">Lista de tarefas</h2>
 
             <?php if (empty($tasks)): ?>
                 <p class="text-secondary mb-0">Nenhuma tarefa ainda.</p>
             <?php else: ?>
-                <div class="table-responsive">
+                <div class="table-responsive tasks-table-wrap">
                     <table class="table align-middle tasks-table mb-0">
                         <thead>
                         <tr>
@@ -450,7 +516,7 @@ $totalTasks = count($tasks);
                     </table>
                 </div>
 
-                <div class="table-footer d-flex justify-content-between align-items-center mt-3">
+                <div class="table-footer d-flex justify-content-between align-items-center mt-2">
                     <span>Exibindo <?= e((string) $totalTasks) ?> tarefas de <?= e((string) $totalTasks) ?> totais</span>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-sm btn-outline-secondary" disabled>Anterior</button>
