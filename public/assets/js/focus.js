@@ -18,15 +18,39 @@ if (autoStartForm && autoStartCounter) {
 
 const timerNode = document.querySelector('[data-session-timer]');
 if (timerNode) {
+  const ringNode = document.querySelector('[data-focus-ring]');
+  const progressValueNode = document.querySelector('[data-session-progress-value]');
+  const progressBarNode = document.querySelector('[data-session-progress-bar]');
+
   let remaining = Number(timerNode.dataset.remainingSeconds || 0);
   if (!Number.isFinite(remaining) || remaining < 0) {
     remaining = 0;
+  }
+
+  let total = Number(timerNode.dataset.totalSeconds || remaining || 1);
+  if (!Number.isFinite(total) || total <= 0) {
+    total = Math.max(remaining, 1);
   }
 
   const draw = () => {
     const minutes = String(Math.floor(remaining / 60)).padStart(2, '0');
     const seconds = String(remaining % 60).padStart(2, '0');
     timerNode.textContent = `${minutes}:${seconds}`;
+
+    const elapsed = Math.max(total - remaining, 0);
+    const progress = Math.min(100, Math.max(0, Math.round((elapsed / total) * 100)));
+
+    if (ringNode) {
+      ringNode.style.setProperty('--progress', String(progress));
+    }
+
+    if (progressValueNode) {
+      progressValueNode.textContent = `${progress}%`;
+    }
+
+    if (progressBarNode) {
+      progressBarNode.style.width = `${progress}%`;
+    }
   };
 
   draw();
