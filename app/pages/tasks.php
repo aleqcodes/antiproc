@@ -257,15 +257,6 @@ $totalTasks = count($tasks);
         padding-top: 0.55rem;
     }
 
-    .tasks-page .footer-note {
-        border-top: 1px solid #d7e1ef;
-        color: #7a8ead;
-        font-size: 0.8rem;
-        margin-top: 0.6rem;
-        padding-top: 0.5rem;
-        text-align: center;
-    }
-
     @media (min-width: 1200px) {
         body {
             overflow: hidden;
@@ -500,6 +491,4 @@ $totalTasks = count($tasks);
             <?php endif; ?>
         </div>
     </div>
-
-    <div class="footer-note">&copy; 2023 FocusOS Productivity System. Keep focused.</div>
 </div>

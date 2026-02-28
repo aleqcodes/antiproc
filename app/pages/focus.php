@@ -489,15 +489,6 @@ if ($activeSession !== null) {
         margin-bottom: 0.95rem;
     }
 
-    .focus-footer {
-        border-top: 1px solid #d9e2ef;
-        margin-top: 0.9rem;
-        padding-top: 0.65rem;
-        text-align: center;
-        color: #7a8ead;
-        font-size: 0.8rem;
-    }
-
     @media (min-width: 1200px) {
         body {
             overflow: hidden;
@@ -551,9 +542,6 @@ if ($activeSession !== null) {
             padding: 1.45rem;
         }
 
-        .focus-footer {
-            margin-top: 1.4rem;
-        }
     }
 </style>
 
@@ -772,6 +760,4 @@ if ($activeSession !== null) {
             </div>
         </div>
     </div>
-
-    <div class="focus-footer">&copy; 2024 FocusOS - Design imersivo ativado</div>
 </div>

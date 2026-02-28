@@ -298,53 +298,6 @@ $formatDate = static function (string $raw): string {
         color: #6d7f99;
     }
 
-    .progress-footer {
-        border-top: 1px solid #d9e2ef;
-        margin-top: 2.4rem;
-        padding-top: 1.2rem;
-        color: #7a8ead;
-        font-size: 0.95rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        flex-wrap: wrap;
-    }
-
-    .footer-brand {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.55rem;
-        color: #516584;
-        font-weight: 700;
-    }
-
-    .footer-brand-icon {
-        width: 24px;
-        height: 24px;
-        border-radius: 7px;
-        display: inline-grid;
-        place-items: center;
-        background: #bac6d8;
-        color: #ffffff;
-        font-size: 0.65rem;
-    }
-
-    .footer-links {
-        display: inline-flex;
-        align-items: center;
-        gap: 1.3rem;
-    }
-
-    .footer-links a {
-        color: #7a8ead;
-        text-decoration: none;
-    }
-
-    .footer-links a:hover {
-        color: #566b8e;
-    }
-
     @media (max-width: 991px) {
         .history-head {
             flex-direction: column;
@@ -378,11 +331,6 @@ $formatDate = static function (string $raw): string {
 
         .progress-history-table tbody td:last-child {
             padding-bottom: 0.9rem;
-        }
-
-        .progress-footer {
-            justify-content: center;
-            text-align: center;
         }
     }
 </style>
@@ -522,17 +470,5 @@ $formatDate = static function (string $raw): string {
                 </table>
             </div>
         <?php endif; ?>
-    </div>
-
-    <div class="progress-footer">
-        <div class="footer-brand">
-            <span class="footer-brand-icon">OO</span>
-            <span>FocusOS</span>
-        </div>
-        <div>&copy; 2024 FocusOS. Gamificando sua produtividade.</div>
-        <div class="footer-links">
-            <a href="#">Privacidade</a>
-            <a href="#">Suporte</a>
-        </div>
     </div>
 </div>

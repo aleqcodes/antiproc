@@ -345,15 +345,6 @@ $mitProgress = $candidate !== null ? 45 : 0;
         color: #dc3545;
     }
 
-    .dash-footer {
-        border-top: 1px solid #d9e2ef;
-        margin-top: 0.7rem;
-        padding-top: 0.55rem;
-        text-align: center;
-        color: #7a8ead;
-        font-size: 0.8rem;
-    }
-
     .dash-row-top,
     .dash-row-mit,
     .dash-row-kpis {
@@ -571,6 +562,4 @@ $mitProgress = $candidate !== null ? 45 : 0;
             </table>
         </div>
     </div>
-
-    <div class="dash-footer">&copy; <?= e(date('Y')) ?> FocusOS. Otimize sua mente, maximize seu tempo.</div>
 </div>

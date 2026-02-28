@@ -70,8 +70,6 @@ if (is_file($themeScriptPath)) {
             <span class="app-theme-toggle-dot" aria-hidden="true"></span>
             <span data-theme-toggle-label>Escuro</span>
         </button>
-
-        <span class="app-user-badge" aria-hidden="true">o</span>
     </div>
 </nav>
 
@@ -87,6 +85,27 @@ if (is_file($themeScriptPath)) {
 <main class="container py-4">
     <?= $content ?>
 </main>
+
+<footer class="app-footer mt-auto">
+    <div class="container app-footer-inner">
+        <div class="app-footer-brand">
+            <span class="app-footer-mark" aria-hidden="true">F</span>
+            <div>
+                <strong>FocusOS</strong>
+                <small>Sistema anti-procrastinacao</small>
+            </div>
+        </div>
+
+        <p class="app-footer-text mb-0">&copy; <?= e((string) date('Y')) ?> FocusOS. Foco deliberado, progresso mensuravel.</p>
+
+        <div class="app-footer-links">
+            <a href="<?= e(route_url('/dashboard')) ?>">Painel</a>
+            <a href="<?= e(route_url('/tasks')) ?>">Tarefas</a>
+            <a href="<?= e(route_url('/focus')) ?>">Foco</a>
+            <a href="<?= e(route_url('/progress')) ?>">Progresso</a>
+        </div>
+    </div>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
 <script type="module" src="<?= e(asset_url($themeScriptAssetPath)) ?>?v=<?= e((string) $themeScriptVersion) ?>"></script>
