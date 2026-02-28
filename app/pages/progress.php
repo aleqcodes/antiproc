@@ -72,32 +72,6 @@ $formatDate = static function (string $raw): string {
         background: #f3f5f9;
     }
 
-    .navbar {
-        background: #ffffff !important;
-    }
-
-    .navbar .navbar-brand {
-        color: #0f172a;
-        font-size: 1.85rem;
-        font-weight: 700;
-    }
-
-    .navbar .navbar-nav {
-        margin-left: auto;
-    }
-
-    .navbar .nav-link {
-        color: #64748b;
-        border-bottom: 3px solid transparent;
-        padding: 1rem 0.8rem;
-        margin-left: 0.35rem;
-    }
-
-    .navbar .nav-link.active {
-        color: #ea580c;
-        border-bottom-color: #ea580c;
-    }
-
     .progress-page {
         margin-top: 0.2rem;
     }

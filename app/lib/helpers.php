@@ -23,6 +23,19 @@ function route_url(string $route, array $params = []): string
     return 'index.php?' . $query;
 }
 
+function asset_url(string $assetPath): string
+{
+    $asset = ltrim($assetPath, '/');
+    $script = (string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php');
+    $baseDir = str_replace('\\', '/', dirname($script));
+
+    if ($baseDir === '/' || $baseDir === '.') {
+        $baseDir = '';
+    }
+
+    return $baseDir . '/' . $asset;
+}
+
 function redirect_to(string $route, array $params = []): never
 {
     header('Location: ' . route_url($route, $params));
