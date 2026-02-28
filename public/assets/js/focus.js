@@ -21,6 +21,7 @@ if (timerNode) {
   const ringNode = document.querySelector('[data-focus-ring]');
   const progressValueNode = document.querySelector('[data-session-progress-value]');
   const progressBarNode = document.querySelector('[data-session-progress-bar]');
+  const isPaused = timerNode.dataset.isPaused === '1';
 
   let remaining = Number(timerNode.dataset.remainingSeconds || 0);
   if (!Number.isFinite(remaining) || remaining < 0) {
@@ -55,14 +56,16 @@ if (timerNode) {
 
   draw();
 
-  const interval = setInterval(() => {
-    remaining = Math.max(remaining - 1, 0);
-    draw();
+  if (!isPaused) {
+    const interval = setInterval(() => {
+      remaining = Math.max(remaining - 1, 0);
+      draw();
 
-    if (remaining <= 0) {
-      clearInterval(interval);
-    }
-  }, 1000);
+      if (remaining <= 0) {
+        clearInterval(interval);
+      }
+    }, 1000);
+  }
 }
 
 const warning = document.querySelector('[data-visibility-warning]');

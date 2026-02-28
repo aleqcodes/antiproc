@@ -4,25 +4,28 @@ declare(strict_types=1);
 $remainingSeconds = null;
 $sessionTotalSeconds = null;
 $sessionProgress = 0;
+$isPaused = false;
 
 if ($activeSession !== null) {
     $sessionTotalSeconds = max(1, ((int) $activeSession['planned_minutes']) * 60);
-    $startTimestamp = strtotime((string) $activeSession['start_at']);
+    $isPaused = focus_session_is_paused($activeSession);
+    $elapsed = focus_elapsed_seconds($activeSession);
+    $remainingSeconds = max(0, min($sessionTotalSeconds, $sessionTotalSeconds - $elapsed));
 
-    if ($startTimestamp === false) {
-        $remainingSeconds = $sessionTotalSeconds;
-    } else {
-        $rawRemaining = $sessionTotalSeconds - (time() - $startTimestamp);
-        $remainingSeconds = max(0, min($sessionTotalSeconds, $rawRemaining));
-    }
-
-    $elapsed = $sessionTotalSeconds - $remainingSeconds;
     $sessionProgress = (int) round(($elapsed / $sessionTotalSeconds) * 100);
     $sessionProgress = max(0, min(100, $sessionProgress));
 }
 
 $stateLabel = 'PRONTO';
 $stateMode = 'Modo Foco';
+$pomodoroMinutes = max(1, (int) ($focusMinutes ?? 25));
+
+$suggestedSessions = (int) ($taskStats['suggested_sessions'] ?? 0);
+$completedSessions = (int) ($taskStats['completed_sessions'] ?? 0);
+$trackedMinutesActivity = (int) ($taskStats['tracked_minutes'] ?? 0);
+$pausedMinutesActivity = (int) ($taskStats['paused_minutes'] ?? 0);
+$estimatedMinutesActivity = (int) ($taskStats['est_minutes'] ?? 0);
+$trackedPercentActivity = (int) ($taskStats['tracked_progress_percent'] ?? 0);
 
 if ($activeSession !== null) {
     $stateLabel = 'SESSAO ATIVA';
@@ -76,30 +79,9 @@ if ($activeSession !== null) {
     .focus-top {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-end;
         gap: 1rem;
         margin-bottom: 0.55rem;
-    }
-
-    .focus-brand {
-        display: flex;
-        align-items: center;
-        gap: 0.8rem;
-        font-weight: 700;
-        color: #0f172a;
-        font-size: 1.9rem;
-    }
-
-    .focus-brand-badge {
-        width: 40px;
-        height: 40px;
-        border-radius: 11px;
-        display: inline-grid;
-        place-items: center;
-        background: #2563eb;
-        color: #ffffff;
-        font-size: 1.1rem;
-        box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
     }
 
     .focus-session-chip {
@@ -205,6 +187,59 @@ if ($activeSession !== null) {
         color: #2563eb;
         font-size: 1rem;
         margin-bottom: 0;
+    }
+
+    .focus-activity-meta {
+        margin-top: 0.7rem;
+        margin-bottom: 0.6rem;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.6rem;
+    }
+
+    .focus-meta-item {
+        border: 1px solid #dce6f4;
+        border-radius: 10px;
+        background: #f7faff;
+        padding: 0.45rem 0.5rem;
+        text-align: center;
+    }
+
+    .focus-meta-item span {
+        display: block;
+        color: #6c82a4;
+        font-size: 0.72rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin-bottom: 0.15rem;
+    }
+
+    .focus-meta-item strong {
+        color: #16366f;
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+
+    .focus-est-note {
+        text-align: center;
+        color: #6f84a5;
+        font-size: 0.82rem;
+        margin-bottom: 0.15rem;
+    }
+
+    .focus-paused-pill {
+        margin: 0.6rem auto 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        background: #fff4dd;
+        color: #b56b11;
+        border: 1px solid #ffd999;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 0.2rem 0.68rem;
+        letter-spacing: 0.03em;
     }
 
     .focus-ring {
@@ -314,6 +349,30 @@ if ($activeSession !== null) {
         background: #fff1f3;
         border-color: #f5a4ab;
         color: #c62836;
+    }
+
+    .focus-btn-pause {
+        background: #fff7e6;
+        border: 1px solid #ffd18d;
+        color: #b86a08;
+    }
+
+    .focus-btn-pause:hover {
+        background: #ffefce;
+        border-color: #ffc56b;
+        color: #9f5906;
+    }
+
+    .focus-btn-resume {
+        background: #e8f0ff;
+        border: 1px solid #b6ceff;
+        color: #1f56d8;
+    }
+
+    .focus-btn-resume:hover {
+        background: #dbe8ff;
+        border-color: #9cbdfd;
+        color: #1848bb;
     }
 
     .focus-warning {
@@ -506,6 +565,10 @@ if ($activeSession !== null) {
             flex-direction: column;
         }
 
+        .focus-activity-meta {
+            grid-template-columns: 1fr;
+        }
+
         .focus-btn {
             width: 100%;
         }
@@ -522,11 +585,6 @@ if ($activeSession !== null) {
 
 <div class="focus-page">
     <div class="focus-top">
-        <div class="focus-brand">
-            <span class="focus-brand-badge">OO</span>
-            <span>FocusOS</span>
-        </div>
-
         <div class="focus-session-chip">
             <div>
                 <small><?= e($stateLabel) ?></small>
@@ -547,6 +605,32 @@ if ($activeSession !== null) {
                         <h1 class="focus-task-title"><?= e($activeSession['task_title']) ?></h1>
                         <p class="focus-step">&crarr; Micro-passo: <?= e($activeSession['step_title']) ?></p>
 
+                        <?php if ($suggestedSessions > 0): ?>
+                            <div class="focus-activity-meta">
+                                <div class="focus-meta-item">
+                                    <span>Sessoes sugeridas</span>
+                                    <strong><?= e((string) $suggestedSessions) ?> x <?= e((string) $pomodoroMinutes) ?>m</strong>
+                                </div>
+                                <div class="focus-meta-item">
+                                    <span>Sessoes concluidas</span>
+                                    <strong><?= e((string) $completedSessions) ?>/<?= e((string) $suggestedSessions) ?></strong>
+                                </div>
+                                <div class="focus-meta-item">
+                                    <span>Tempo real</span>
+                                    <strong><?= e((string) $trackedMinutesActivity) ?> min</strong>
+                                </div>
+                                <div class="focus-meta-item">
+                                    <span>Tempo pausado</span>
+                                    <strong><?= e((string) $pausedMinutesActivity) ?> min</strong>
+                                </div>
+                            </div>
+                            <p class="focus-est-note">Estimativa da atividade: <?= e((string) $estimatedMinutesActivity) ?> min • Progresso real: <?= e((string) $trackedPercentActivity) ?>%</p>
+                        <?php endif; ?>
+
+                        <?php if ($isPaused): ?>
+                            <div class="text-center"><span class="focus-paused-pill">SESSAO PAUSADA</span></div>
+                        <?php endif; ?>
+
                         <div class="focus-ring" data-focus-ring style="--progress: <?= e((string) $sessionProgress) ?>;">
                             <div class="focus-ring-inner">
                                 <div
@@ -554,6 +638,7 @@ if ($activeSession !== null) {
                                     data-session-timer
                                     data-remaining-seconds="<?= e((string) ($remainingSeconds ?? 0)) ?>"
                                     data-total-seconds="<?= e((string) ($sessionTotalSeconds ?? 1)) ?>"
+                                    data-is-paused="<?= $isPaused ? '1' : '0' ?>"
                                 >
                                     00:00
                                 </div>
@@ -570,6 +655,20 @@ if ($activeSession !== null) {
                         </div>
 
                         <div class="focus-actions">
+                            <?php if ($isPaused): ?>
+                                <form method="post" action="<?= e(route_url('/focus/resume')) ?>">
+                                    <?= csrf_input() ?>
+                                    <input type="hidden" name="session_id" value="<?= e($activeSession['id']) ?>">
+                                    <button class="btn focus-btn focus-btn-resume" type="submit">Retomar sessao</button>
+                                </form>
+                            <?php else: ?>
+                                <form method="post" action="<?= e(route_url('/focus/pause')) ?>">
+                                    <?= csrf_input() ?>
+                                    <input type="hidden" name="session_id" value="<?= e($activeSession['id']) ?>">
+                                    <button class="btn focus-btn focus-btn-pause" type="submit">Pausar sessao</button>
+                                </form>
+                            <?php endif; ?>
+
                             <form method="post" action="<?= e(route_url('/focus/complete')) ?>">
                                 <?= csrf_input() ?>
                                 <input type="hidden" name="session_id" value="<?= e($activeSession['id']) ?>">
@@ -599,6 +698,28 @@ if ($activeSession !== null) {
                         <p class="focus-label">PROXIMA MISSAO (MIT)</p>
                         <h1 class="focus-task-title"><?= e($candidate['task']['title']) ?></h1>
                         <p class="focus-step">&crarr; Micro-passo: <?= e($candidate['step']['title']) ?></p>
+
+                        <?php if ($suggestedSessions > 0): ?>
+                            <div class="focus-activity-meta">
+                                <div class="focus-meta-item">
+                                    <span>Sessoes sugeridas</span>
+                                    <strong><?= e((string) $suggestedSessions) ?> x <?= e((string) $pomodoroMinutes) ?>m</strong>
+                                </div>
+                                <div class="focus-meta-item">
+                                    <span>Sessoes concluidas</span>
+                                    <strong><?= e((string) $completedSessions) ?>/<?= e((string) $suggestedSessions) ?></strong>
+                                </div>
+                                <div class="focus-meta-item">
+                                    <span>Tempo real</span>
+                                    <strong><?= e((string) $trackedMinutesActivity) ?> min</strong>
+                                </div>
+                                <div class="focus-meta-item">
+                                    <span>Tempo pausado</span>
+                                    <strong><?= e((string) $pausedMinutesActivity) ?> min</strong>
+                                </div>
+                            </div>
+                            <p class="focus-est-note">Estimativa da atividade: <?= e((string) $estimatedMinutesActivity) ?> min • Progresso real: <?= e((string) $trackedPercentActivity) ?>%</p>
+                        <?php endif; ?>
 
                         <div class="focus-empty-state pb-0">
                             <form method="post" action="<?= e(route_url('/focus/start')) ?>" data-autostart-form data-autostart-seconds="<?= e($autoStartSeconds) ?>">
@@ -640,6 +761,14 @@ if ($activeSession !== null) {
                         <div>
                             <p class="focus-stat-label">XP TOTAL</p>
                             <p class="focus-stat-value"><?= e((string) $progress['total_xp']) ?> XP</p>
+                        </div>
+                    </div>
+
+                    <div class="focus-stat-row">
+                        <span class="focus-stat-icon">Pz</span>
+                        <div>
+                            <p class="focus-stat-label">TEMPO PAUSADO</p>
+                            <p class="focus-stat-value"><?= e((string) $pausedMinutesActivity) ?> min</p>
                         </div>
                     </div>
 

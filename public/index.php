@@ -100,7 +100,15 @@ if ($method === 'POST') {
                 throw new RuntimeException('Sessao nao encontrada.');
             }
 
-            $durationMinutes = focus_minutes_since((string) $session['start_at']);
+            if (focus_session_is_paused($session)) {
+                focus_resume_session($db, $session);
+                $session = focus_find_open_session($db, $userId, $sessionId);
+                if ($session === null) {
+                    throw new RuntimeException('Sessao nao encontrada.');
+                }
+            }
+
+            $durationMinutes = focus_elapsed_minutes_from_session($session);
             focus_close_session($db, $sessionId, true, null, $durationMinutes);
 
             task_mark_step_done($db, (int) $session['step_id']);
@@ -122,11 +130,47 @@ if ($method === 'POST') {
                 throw new RuntimeException('Sessao nao encontrada.');
             }
 
-            $durationMinutes = focus_minutes_since((string) $session['start_at']);
+            if (focus_session_is_paused($session)) {
+                focus_resume_session($db, $session);
+                $session = focus_find_open_session($db, $userId, $sessionId);
+                if ($session === null) {
+                    throw new RuntimeException('Sessao nao encontrada.');
+                }
+            }
+
+            $durationMinutes = focus_elapsed_minutes_from_session($session);
             focus_close_session($db, $sessionId, false, 'user_quit', $durationMinutes);
 
             gamification_on_session_failed($db, $userId, $durationMinutes, (int) $config['cooldown_minutes']);
             flash_set('warning', 'Sessao abandonada. Penalidade aplicada.');
+            redirect_to('/focus');
+        }
+
+        if ($route === '/focus/pause') {
+            require_csrf_or_abort();
+
+            $sessionId = (int) ($_POST['session_id'] ?? 0);
+            $session = focus_find_open_session($db, $userId, $sessionId);
+            if ($session === null) {
+                throw new RuntimeException('Sessao nao encontrada.');
+            }
+
+            focus_pause_session($db, $sessionId);
+            flash_set('warning', 'Sessao pausada. Tempo pausado esta sendo contabilizado.');
+            redirect_to('/focus');
+        }
+
+        if ($route === '/focus/resume') {
+            require_csrf_or_abort();
+
+            $sessionId = (int) ($_POST['session_id'] ?? 0);
+            $session = focus_find_open_session($db, $userId, $sessionId);
+            if ($session === null) {
+                throw new RuntimeException('Sessao nao encontrada.');
+            }
+
+            focus_resume_session($db, $session);
+            flash_set('success', 'Sessao retomada.');
             redirect_to('/focus');
         }
 
@@ -178,8 +222,19 @@ if ($route === '/focus') {
     $activeSession = focus_active_session($db, $userId);
     $cooldownUntil = cooldown_until($db, $userId);
     $candidate = null;
+    $taskStats = null;
+
     if ($activeSession === null && $cooldownUntil === null) {
         $candidate = task_pick_with_step($db, $userId);
+    }
+
+    $sessionMinutes = (int) $config['focus_minutes'];
+    if ($activeSession !== null) {
+        $currentSeconds = focus_elapsed_seconds($activeSession);
+        $currentPausedSeconds = focus_current_pause_seconds($activeSession);
+        $taskStats = focus_task_stats($db, $userId, (int) $activeSession['task_id'], $sessionMinutes, $currentSeconds, $currentPausedSeconds);
+    } elseif ($candidate !== null) {
+        $taskStats = focus_task_stats($db, $userId, (int) $candidate['task']['id'], $sessionMinutes, 0, 0);
     }
 
     render_page('focus.php', [
@@ -188,6 +243,7 @@ if ($route === '/focus') {
         'activeSession' => $activeSession,
         'cooldownUntil' => $cooldownUntil,
         'candidate' => $candidate,
+        'taskStats' => $taskStats,
         'progress' => gamification_snapshot($db, $userId),
         'autoStartSeconds' => (int) $config['auto_start_seconds'],
         'focusMinutes' => (int) $config['focus_minutes'],
